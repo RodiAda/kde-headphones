@@ -78,11 +78,14 @@ PlasmoidItem {
         return preset ? preset.key : ""
     }
 
-    function mergeProperties(map) {
-        const next = Object.assign({}, root.hp)
+    readonly property bool polling: propertiesWatcher.status === Loader.Error
+
+    function mergeProperties(map, base) {
+        const next = Object.assign({}, base)
         for (const k in map)
             next[k] = unwrap(map[k], undefined)
-        root.hp = next
+        if (JSON.stringify(next) !== JSON.stringify(root.hp))
+            root.hp = next
     }
 
     function refresh() {
@@ -98,8 +101,7 @@ PlasmoidItem {
                 console.warn("sony-headphones: GetAll", reply.error.message)
                 return
             }
-            root.hp = {}
-            mergeProperties(reply.value)
+            mergeProperties(reply.value, {})
         })
     }
 
@@ -371,6 +373,8 @@ PlasmoidItem {
         reply.finished.connect(() => {
             if (reply.isError)
                 console.warn("sony-headphones:", member, reply.error.message)
+            if (root.polling)
+                root.refresh()
         })
     }
 
@@ -396,16 +400,34 @@ PlasmoidItem {
         }
     }
 
-    DBus.Properties {
-        id: props
-        busType: DBus.BusType.Session
-        service: root.service
-        path: root.objectPath
-        iface: root.service
-        onPropertiesChanged: (interfaceName, changed, invalidated) => {
+    Loader {
+        id: propertiesWatcher
+        Component.onCompleted: setSource("PropertiesWatcher.qml", {
+            service: root.service,
+            path: root.objectPath,
+            iface: root.service
+        })
+    }
+
+    Connections {
+        target: propertiesWatcher.item
+        ignoreUnknownSignals: true
+        function onPropertiesChanged(interfaceName, changed, invalidated) {
             if (interfaceName === root.service)
-                root.mergeProperties(changed)
+                root.mergeProperties(changed, root.hp)
         }
+    }
+
+    Timer {
+        interval: root.expanded ? 500 : 5000
+        repeat: true
+        running: root.polling && root.daemonUp
+        onTriggered: root.refresh()
+    }
+
+    onExpandedChanged: {
+        if (root.polling)
+            root.refresh()
     }
 
     Plasmoid.icon: "audio-headphones"
