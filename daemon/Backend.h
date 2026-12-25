@@ -36,6 +36,8 @@ struct DeviceInfo {
     bool ownTransport = false;
 };
 
+enum class MediaRequest { None, Pause, Resume };
+
 enum class DeviceCommand { Connect, Disconnect, SelectPlayback };
 
 struct Snapshot {
@@ -66,6 +68,7 @@ public:
     virtual bool tick() = 0;
     virtual bool ready() const = 0;
     virtual Snapshot snapshot() = 0;
+    virtual MediaRequest takeMediaRequest() { return MediaRequest::None; }
     QString errorString() const { return _error; }
 
     virtual QDBusError setMode(const QString &mode) = 0;

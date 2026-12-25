@@ -28,6 +28,9 @@ public:
 
     static bool isLocalPlayer(const QString &name);
 
+    void pauseForRemoval();
+    void resumeAfterRemoval();
+
 public Q_SLOTS:
     void Play();
     void Pause();
@@ -59,6 +62,7 @@ private:
     QString resumeTarget() const;
 
     QHash<QString, Player> _players;
+    QStringList _pausedForRemoval;
     QString _status = QStringLiteral("Stopped");
     QDBusServiceWatcher _bluez;
 };

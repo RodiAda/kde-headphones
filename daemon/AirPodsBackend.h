@@ -6,6 +6,7 @@
 #include <QList>
 
 #include <optional>
+#include <utility>
 
 #include "Backend.h"
 
@@ -73,6 +74,8 @@ public:
     QDBusError setAmbientLevel(int level) override;
     QDBusError apply(const QJsonObject &change) override;
 
+    MediaRequest takeMediaRequest() override { return std::exchange(_mediaRequest, MediaRequest::None); }
+
     void handlePacket(const QByteArray &packet);
     AirPodsModel model() const { return _model; }
     QList<QByteArray> takeOutgoing();
@@ -115,6 +118,8 @@ private:
     std::optional<Part> _primary;
     Placement _placementPrimary = Placement::Unknown;
     Placement _placementSecondary = Placement::Unknown;
+    MediaRequest _mediaRequest = MediaRequest::None;
+    int _wornBeforePause = 0;
     QHash<uint8_t, uint8_t> _controls;
 
     int _fd = -1;

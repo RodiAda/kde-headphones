@@ -59,6 +59,9 @@ public:
     QString alert() const { return value("Alert").toString(); }
     QString paired() const { return value("Paired").toString(); }
 
+Q_SIGNALS:
+    void mediaRequested(MediaRequest request);
+
 public Q_SLOTS:
     void SetMode(const QString &mode);
     void SetAmbientLevel(int level);

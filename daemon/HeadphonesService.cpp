@@ -83,6 +83,8 @@ void HeadphonesService::tick()
             dropConnection(_backend->errorString());
             break;
         }
+        if (const MediaRequest request = _backend->takeMediaRequest(); request != MediaRequest::None)
+            Q_EMIT mediaRequested(request);
         if (!_deviceReady && _backend->ready()) {
             _deviceReady = true;
             _failedDevices.remove(_device.address);

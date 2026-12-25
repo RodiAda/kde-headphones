@@ -10,6 +10,8 @@
 #include <QDateTime>
 #include <QTimer>
 
+#include <utility>
+
 #include "Log.h"
 
 namespace {
@@ -250,4 +252,27 @@ void AvrcpPlayer::Next()
 void AvrcpPlayer::Previous()
 {
     callPlayer(resumeTarget(), QStringLiteral("Previous"));
+}
+
+void AvrcpPlayer::pauseForRemoval()
+{
+    QStringList playing;
+    for (auto it = _players.cbegin(); it != _players.cend(); ++it) {
+        if (it->status == QLatin1String("Playing"))
+            playing << it.key();
+    }
+    if (playing.isEmpty())
+        return;
+    _pausedForRemoval = playing;
+    for (const QString &name : std::as_const(playing))
+        callPlayer(name, QStringLiteral("Pause"));
+}
+
+void AvrcpPlayer::resumeAfterRemoval()
+{
+    const QStringList paused = std::exchange(_pausedForRemoval, {});
+    for (const QString &name : paused) {
+        if (_players.value(name).status == QLatin1String("Paused"))
+            callPlayer(name, QStringLiteral("Play"));
+    }
 }

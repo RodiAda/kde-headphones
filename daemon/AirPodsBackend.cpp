@@ -675,8 +675,22 @@ void AirPodsBackend::handleEarDetection(const QByteArray &p)
             return Placement::Unknown;
         }
     };
+    const auto worn = [this] { return int(_placementPrimary == Placement::InEar) + int(_placementSecondary == Placement::InEar); };
+    const int before = worn();
     _placementPrimary = placement(at(p, 0));
     _placementSecondary = placement(at(p, 1));
+    const int now = worn();
+    if (control(CtlEarDetection) && !controlEnabled(CtlEarDetection)) {
+        _wornBeforePause = 0;
+        return;
+    }
+    if (now < before) {
+        _wornBeforePause = std::max(_wornBeforePause, before);
+        _mediaRequest = MediaRequest::Pause;
+    } else if (_wornBeforePause > 0 && now >= _wornBeforePause) {
+        _wornBeforePause = 0;
+        _mediaRequest = MediaRequest::Resume;
+    }
 }
 
 void AirPodsBackend::handleControl(const QByteArray &p)

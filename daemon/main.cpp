@@ -38,6 +38,12 @@ int main(int argc, char *argv[])
 
     AvrcpPlayer player;
     player.start();
+    QObject::connect(&service, &HeadphonesService::mediaRequested, &player, [&player](MediaRequest request) {
+        if (request == MediaRequest::Pause)
+            player.pauseForRemoval();
+        else
+            player.resumeAfterRemoval();
+    });
 
     return app.exec();
 }

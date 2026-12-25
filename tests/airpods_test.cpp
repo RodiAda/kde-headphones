@@ -187,6 +187,25 @@ void testAirPods2()
     check(b.setMode(ModeNc).isValid(), QStringLiteral("AirPods 2: noise cancelling rejected"));
 }
 
+void testRemovalPause()
+{
+    AirPodsBackend b = makeBackend("Headphones");
+    const auto wear = [&b](const char *placement) {
+        b.handlePacket(hex("04 00 04 00 06 00") + hex(placement));
+        return b.takeMediaRequest();
+    };
+    check(wear("00 00") == MediaRequest::None, QStringLiteral("removal: putting both in does nothing"));
+    check(wear("00 01") == MediaRequest::Pause, QStringLiteral("removal: taking one out pauses"));
+    check(b.takeMediaRequest() == MediaRequest::None, QStringLiteral("removal: request is taken once"));
+    check(wear("01 01") == MediaRequest::Pause, QStringLiteral("removal: taking the second out pauses"));
+    check(wear("00 01") == MediaRequest::None, QStringLiteral("removal: one back does not resume"));
+    check(wear("00 00") == MediaRequest::Resume, QStringLiteral("removal: both back resume"));
+    b.handlePacket(hex("04 00 04 00 09 00 0a 02 00 00 00"));
+    check(wear("01 01") == MediaRequest::None, QStringLiteral("removal: ignored with ear detection off"));
+    b.handlePacket(hex("04 00 04 00 09 00 0a 01 00 00 00"));
+    check(wear("00 00") == MediaRequest::None, QStringLiteral("removal: no resume without a pause"));
+}
+
 void testAirPodsMax()
 {
     AirPodsBackend b = makeBackend("AirPods Max");
@@ -421,6 +440,7 @@ int main(int argc, char *argv[])
     testModels();
     testAirPodsPro2();
     testAirPods2();
+    testRemovalPause();
     testAirPodsMax();
     testUnknown();
     testMalformed();
