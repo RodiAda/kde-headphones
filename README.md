@@ -25,9 +25,9 @@ The widget only shows what the connected model supports. It follows the system l
 
 ## Supported headphones
 
-**Only the Sony WH-1000XM5 and the Samsung Galaxy Buds2 Pro have been tested with real hardware.**
-Every other brand and model below is implemented from public protocol documentation and packet
-captures and checked by unit tests, but has never been run against the actual device. The widget shows
+**The Sony WH-1000XM5, Samsung Galaxy Buds2 Pro, Nothing Ear (a) and JBL Tune Flex 2 have been tested with
+real hardware**, the last two by users. Every other brand and model below is implemented from public
+protocol documentation and packet captures and checked by unit tests, but has never been run against the actual device. The widget shows
 an "untested" notice for these. If you try one, please
 [report how it works](https://github.com/RodiAda/kde-headphones/issues).
 
@@ -38,18 +38,20 @@ an "untested" notice for these. If you try one, please
 | Apple | AirPods 1–4, AirPods 4 (ANC), AirPods Pro, Pro 2, Pro 3, Max | untested | [LibrePods](https://github.com/librepods-org/librepods), [apple-wireshark](https://github.com/pabloaul/apple-wireshark) |
 | Beats | Powerbeats Pro/Pro 2/Fit, Fit Pro, Studio Buds/Buds +, Solo Pro, Studio Pro, Beats 360 and others (battery) | untested | [MagicPodsCore](https://github.com/steam3d/MagicPodsCore), AppleDB |
 | Google | Pixel Buds Pro, Pixel Buds Pro 2 | untested | [pbpctrl](https://github.com/qzed/pbpctrl) |
-| Nothing / CMF | Ear (1), (2), (a), (3), (3a), Ear, Ear (stick), Ear (open), Headphone (1)/(1) Pro/(a), CMF Buds, Buds Pro/Pro 2, Buds 2/2 Plus/2a, Neckband Pro, Headphone Pro | untested | Gadgetbridge, [ear-web](https://github.com/radiance-project/ear-web), [omarchy-headphones](https://github.com/ncr/omarchy-headphones) |
+| Nothing / CMF | Ear (1), (2), (a), (3), (3a), Ear, Ear (stick), Ear (open), Headphone (1)/(1) Pro/(a), CMF Buds, Buds Pro/Pro 2, Buds 2/2 Plus/2a, Neckband Pro, Headphone Pro | Ear (a) tested | Gadgetbridge, [ear-web](https://github.com/radiance-project/ear-web), [omarchy-headphones](https://github.com/ncr/omarchy-headphones) |
 | Bose | QC35/QC35 II, NC 700, QC45, QC Earbuds, QC Ultra headphones and earbuds (1st/2nd gen), Ultra Open, Sport earbuds | untested | [bosectl](https://github.com/aaronsb/bosectl), [based-connect](https://github.com/Denton-L/based-connect), Gadgetbridge |
 | Anker Soundcore | Life Q30/Q35, Life Tune/Tune Pro, Space Q45, Space A40, Life Note 3/3S, Life P3, Life Dot 2 NC, Life A2 NC, Liberty Air 2 Pro, Liberty 4 NC, P30i/R50i NC | untested | [OpenSCQ30](https://github.com/Oppzippy/OpenSCQ30) |
 | Huawei / Honor | FreeBuds Pro–Pro 5, Studio, 4, 4i, 5, 5i, 6, 6i, SE–SE 4, 3, FreeClip, FreeClip 2, FreeLace Pro/Pro 2, HONOR Earbuds 2 | untested | [OpenFreebuds](https://github.com/melianmiko/OpenFreebuds), [LibreBuds](https://github.com/librebuds) |
 | Xiaomi / Redmi | Redmi Buds 3 Pro, 5 Pro, 6, 6 Pro, 6 Lite, 6 Active, 4 Active, REDMI Buds 8 Active; other Xiaomi Buds with a minimal layout | untested | Gadgetbridge |
 | Sennheiser | MOMENTUM 4 Wireless, MOMENTUM 5 | untested | [momentum4-control](https://github.com/Ariazonaa/momentum4-control) |
 | Jabra | Evolve2 55, Evolve2 65, Evolve2 85, Evolve 65 | untested | Gadgetbridge, [jabridge](https://github.com/Watchdog0x/jabridge) |
-| JBL | Tour One M2, Live Pro 2, Tune Flex 2 and other models with the JBL Headphones app (over Bluetooth LE) | untested | [volume](https://github.com/xinutec/volume), [JblTray](https://github.com/emperorbug46/JblTray) |
+| JBL | Tour One M2, Live Pro 2, Tune Flex 2 and other models with the JBL Headphones app (over Bluetooth LE) | Tune Flex 2 tested | [volume](https://github.com/xinutec/volume), [JblTray](https://github.com/emperorbug46/JblTray) |
 
 Notes:
 
 - Sony paired device management is MDR V2 only; BLE-only Sony devices are not supported.
+- AirPods and Beats leave pausing to the computer: when an earbud is taken out the daemon pauses the local
+  players and resumes them once it is back, unless ear detection is switched off.
 - AirPods features that need the computer to identify itself as an Apple device (hearing aid,
   transparency customization) are left out.
 - Not supported for lack of a public protocol description: Sennheiser true wireless earbuds, Jabra

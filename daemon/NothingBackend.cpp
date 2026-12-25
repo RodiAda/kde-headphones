@@ -581,7 +581,8 @@ Snapshot NothingBackend::snapshot()
 
     QJsonObject o;
     o[QStringLiteral("model")] = modelName(_model);
-    o[QStringLiteral("untested")] = true;
+    if (_model != NothingModel::EarA)
+        o[QStringLiteral("untested")] = true;
     if (!_firmware.isEmpty())
         o[QStringLiteral("firmware")] = _firmware;
 

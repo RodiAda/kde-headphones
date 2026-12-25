@@ -1090,7 +1090,8 @@ Snapshot JblBackend::snapshot()
 
     QJsonObject o;
     o[QStringLiteral("model")] = modelName();
-    o[QStringLiteral("untested")] = true;
+    if (!modelName().contains(QLatin1String("Tune Flex 2"), Qt::CaseInsensitive))
+        o[QStringLiteral("untested")] = true;
 
     if (equalizerSupported() && _eqPreset) {
         QJsonArray presets;
