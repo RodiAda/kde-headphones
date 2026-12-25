@@ -13,6 +13,7 @@ namespace {
 constexpr qint64 SyncIntervalMs = 60000;
 constexpr int MaxEventsPerTick = 32;
 constexpr qint64 ExpectedHoldMs = 4000;
+constexpr qint64 PlaybackSyncDelayMs = 1000;
 const QString AmbientLevelKey = QStringLiteral("sony/ambientLevel");
 
 template<class T>
@@ -155,6 +156,18 @@ bool SonyBackend::tick()
             break;
         default:
             break;
+        }
+    }
+
+    if (_sincePlayback.isValid()) {
+        if (!_playbackSyncDone && _sincePlayback.elapsed() > PlaybackSyncDelayMs) {
+            _playbackSyncDone = true;
+            _syncWanted = true;
+        }
+        if (_sincePlayback.elapsed() > ExpectedHoldMs) {
+            _sincePlayback.invalidate();
+            _expectedPlayback.clear();
+            _settingsDirty = true;
         }
     }
 
@@ -412,7 +425,7 @@ QJsonObject SonyBackend::settingsJson() const
         MDRPlayback pb{};
         mdrHeadphonesGetPlayback(_hp, &pb);
         o[QStringLiteral("playback")] = QJsonObject{
-            {QStringLiteral("status"), nameOf(PlaybackStatuses, pb.status)},
+            {QStringLiteral("status"), _expectedPlayback.isEmpty() ? nameOf(PlaybackStatuses, pb.status) : _expectedPlayback},
             {QStringLiteral("title"), text(MDR_TEXT_TRACK_TITLE)},
             {QStringLiteral("artist"), text(MDR_TEXT_TRACK_ARTIST)},
             {QStringLiteral("album"), text(MDR_TEXT_TRACK_ALBUM)},
@@ -758,6 +771,10 @@ QDBusError SonyBackend::playback(const QString &action)
         const MDRPlaybackCommand command{a};
         return mdrHeadphonesPlayback(hp, &command);
     });
+    if (*a == MDR_PLAYBACK_PLAY || *a == MDR_PLAYBACK_PAUSE)
+        _expectedPlayback = nameOf(PlaybackStatuses, *a == MDR_PLAYBACK_PLAY ? MDR_PLAYBACK_PLAYING : MDR_PLAYBACK_PAUSED);
+    _playbackSyncDone = false;
+    _sincePlayback.start();
     return {};
 }
 

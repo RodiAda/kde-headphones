@@ -55,6 +55,9 @@ private:
     Pending _pending;
     Pending _expected;
     QElapsedTimer _sinceExpected;
+    QString _expectedPlayback;
+    QElapsedTimer _sincePlayback;
+    bool _playbackSyncDone = false;
     QHash<QString, int> _connectionOrder;
     QJsonObject _deviceAction;
     std::deque<std::function<MDRResult()>> _ops;
